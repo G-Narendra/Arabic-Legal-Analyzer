@@ -1,0 +1,9 @@
+streamlit
+python-dotenv
+langchain-google-genai
+langchain-core
+google-generativeai
+datasets
+huggingface-hub
+pydantic
+pandas
