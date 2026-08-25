@@ -93,6 +93,15 @@ python scripts/prepare_dataset.py
 └── .env.example
 ```
 
+## Engineering Decisions & Challenges Solved
+
+| Challenge | Decision | Why |
+|---|---|---|
+| Arabic legal text is dense, noisy, and uses inconsistent diacritics | QLoRA fine-tuning on top of a base Arabic LLM rather than prompting alone | Fine-tuning gives the model domain-specific extraction patterns that prompting can't reliably replicate across Arabic legal registers |
+| Arabic NER is harder than English NER (no capitalization cues, morphological complexity) | Rule-based gazetteer layer combined with model-based extraction | Hybrid approach catches known legal entities even when the model missegments Arabic morphology |
+| GPU-only training scripts on machines without GPUs | Training scripts guard GPU imports and fail fast with clear guidance to Colab/notebooks | A missing CUDA error message at startup is infinitely better than a confusing import error midway through training |
+| Structured output from LLMs is not always valid JSON | Robust regex extraction with a safe fallback — unparsed output treated as failure | Safety-first: unparseable means the analysis didn't complete, never silently assume partial results |
+
 ## ⚠️ Disclaimer
 This system is for educational and research purposes only. Output does not constitute legal advice. Always consult a licensed UAE lawyer for legal matters.
 
