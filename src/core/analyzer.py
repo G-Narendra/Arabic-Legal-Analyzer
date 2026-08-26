@@ -7,6 +7,26 @@ import os
 import re
 from typing import Dict, Any
 
+
+# ── AI Safety: Prompt Injection Defense ──────────────────────────────────────
+_INJECTION_PATTERNS = [
+    re.compile(r"ignore\s+(all\s+)?previous\s+instructions?", re.IGNORECASE),
+    re.compile(r"disregard\s+(all\s+)?(prior|previous|above)\s+instructions?", re.IGNORECASE),
+    re.compile(r"you\s+are\s+now\s+", re.IGNORECASE),
+    re.compile(r"act\s+as\s+(if\s+)?(you\s+are\s+)?", re.IGNORECASE),
+    re.compile(r"system\s*prompt\s*:\s*", re.IGNORECASE),
+]
+
+
+def sanitize_input(text: str, max_length: int = 50000) -> str:
+    """Strip prompt injection patterns and enforce length limits."""
+    if not text:
+        return text
+    text = text[:max_length]
+    for pattern in _INJECTION_PATTERNS:
+        text = pattern.sub("[REDACTED]", text)
+    return text
+
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -97,6 +117,9 @@ def analyze_document(text: str) -> Dict[str, Any]:
     Full analysis pipeline:
     1. Detect document type
     2. Extract structured JSON data
+    
+    # AI Safety: sanitize input before passing to LLM
+    text = sanitize_input(text)
     3. Generate legal summary
     4. Flag risks/concerns
     """
